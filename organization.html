@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Life Balance Dashboard</title>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-top: 30px;
+      font-size: 2em;
+      color: #38bdf8;
+      text-shadow: 0 0 10px rgba(56,189,248,0.5);
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+      width: 90%;
+      max-width: 600px;
+      margin-top: 30px;
+      background-color: rgba(10, 15, 25, 0.85);
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: 500;
+    }
+
+    input[type="range"] {
+      width: 100%;
+    }
+
+    .bar {
+      height: 15px;
+      border-radius: 10px;
+      margin-top: 5px;
+      background: #334155;
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      border-radius: 10px;
+      background: #38bdf8;
+      width: 0%;
+      transition: width 0.3s;
+    }
+
+    textarea {
+      width: 100%;
+      height: 80px;
+      border-radius: 10px;
+      border: none;
+      margin-top: 10px;
+      padding: 10px;
+      font-size: 14px;
+      background: #1e293b;
+      color: #f1f5f9;
+    }
+
+    button {
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 20px;
+      margin-top: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #7dd3fc;
+    }
+
+    .chart {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+
+    .chart div {
+      text-align: center;
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🌿 Life Balance Dashboard</h1>
+
+  <div class="container">
+    <label>💼 Work: <span id="workVal">0</span>%</label>
+    <input type="range" id="work" min="0" max="100" value="0" oninput="updateValue('work')">
+    <div class="bar"><div class="fill" id="fill-work"></div></div>
+
+    <label>🎓 School: <span id="schoolVal">0</span>%</label>
+    <input type="range" id="school" min="0" max="100" value="0" oninput="updateValue('school')">
+    <div class="bar"><div class="fill" id="fill-school"></div></div>
+
+    <label>❤️ Relationship: <span id="loveVal">0</span>%</label>
+    <input type="range" id="love" min="0" max="100" value="0" oninput="updateValue('love')">
+    <div class="bar"><div class="fill" id="fill-love"></div></div>
+
+    <label>💭 Self: <span id="selfVal">0</span>%</label>
+    <input type="range" id="self" min="0" max="100" value="0" oninput="updateValue('self')">
+    <div class="bar"><div class="fill" id="fill-self"></div></div>
+
+    <textarea id="note" placeholder="Write how you feel today..."></textarea>
+    <button onclick="saveData()">💾 Save Reflection</button>
+  </div>
+
+  <div class="chart" id="summary"></div>
+
+  <script>
+    const areas = ['work', 'school', 'love', 'self'];
+
+    function updateValue(area) {
+      const val = document.getElementById(area).value;
+      document.getElementById(area + 'Val').textContent = val;
+      document.getElementById('fill-' + area).style.width = val + '%';
+    }
+
+    function saveData() {
+      const data = {
+        date: new Date().toLocaleString(),
+        work: document.getElementById('work').value,
+        school: document.getElementById('school').value,
+        love: document.getElementById('love').value,
+        self: document.getElementById('self').value,
+        note: document.getElementById('note').value
+      };
+      localStorage.setItem('lifeBalance', JSON.stringify(data));
+      showSummary();
+      alert("Reflection saved 🌱");
+    }
+
+    function showSummary() {
+      const data = JSON.parse(localStorage.getItem('lifeBalance'));
+      if (!data) return;
+      document.getElementById('summary').innerHTML = `
+        <div>💼 Work<br><b>${data.work}%</b></div>
+        <div>🎓 School<br><b>${data.school}%</b></div>
+        <div>❤️ Relationship<br><b>${data.love}%</b></div>
+        <div>💭 Self<br><b>${data.self}%</b></div>
+      `;
+    }
+
+    window.onload = showSummary;
+  </script>
+
+</body>
+</html>

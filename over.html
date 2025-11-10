@@ -1,0 +1,2153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Over Under Trader - Elite Scope</title>
+    <link rel="stylesheet" href="basicplacerlive.css">
+    
+    <!-- Universal Popup System -->
+    <link rel="stylesheet" href="../universal-popup.css">
+    <script src="../universal-popup.js"></script>
+    
+    <!-- AddToAny Social Sharing -->
+    <script async src="https://static.addtoany.com/menu/page.js"></script>
+    
+    <style>
+    /* Empty State Styles */
+    .empty-trade-state {
+        text-align: center;
+        padding: 30px 20px;
+        color: #666;
+        width: 100%;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 8px;
+        margin: 10px 0;
+    }
+
+    .empty-icon {
+        font-size: 3em;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+
+    .empty-text {
+        font-weight: bold;
+        margin-bottom: 8px;
+        font-size: 1.1em;
+        color: #888;
+    }
+
+    .empty-subtext {
+        font-size: 0.9em;
+        opacity: 0.7;
+        line-height: 1.4;
+    }
+
+    /* Add these styles to your existing CSS */
+    #currentPredictionDisplay {
+        background: linear-gradient(to right, var(--dark-navy), var(--slate));
+        border: 1px solid var(--border-color);
+        color: white;
+        min-height: 20px;
+        line-height: 20px;
+    }
+
+    #currentPredictionType {
+        margin-right: 4px;
+    }
+
+    #tradeHistoryTable tbody tr {
+        color: white;
+    }
+
+    #tradeHistoryTable tbody td {
+        padding: 4px;
+        text-align: center;
+    }
+    </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Compact Header Dashboard -->
+    <div class="firstline">
+      <div class="acctbalance">
+        <h2 id="balance">Balance</h2>
+      </div>
+      <div class="tradesTaken">
+        <h2 id="tradesTaken">Trades Taken</h2>
+      </div>
+      <div class="netProfit">
+        <h2 id="netProfit">$0.00</h2>
+        <div id="netProfitPopup" class="net-profit-popup">+$0.00</div>
+      </div>
+      <div class="currentPrediction">
+        <h2 id="currentPredictionDisplay">
+          <span id="currentPredictionType">-</span> <span id="currentPredictionNumber">-</span>
+        </h2>
+      </div>
+    </div>
+  
+    <!-- Hidden Radio Form -->
+    <form>
+      <label>
+        <input type="radio" name="contractType" id="evenRadio" value="DIGITOVER">
+      </label>
+      <label>
+        <input type="radio" name="contractType" id="oddRadio" value="DIGITUNDER">
+      </label>
+    </form>
+  
+    <!-- Consolidated Input Section -->
+    <div class="input-section">
+      <!-- Primary Input Row -->
+    <div class="input-row">
+      <select id="symbolInput" class="custom-edgeshape" title="Choose the market/asset you want to trade on. Volatility indices are synthetic markets with different volatility levels.">
+        <optgroup label="Volatility Indices">
+    <option value="R_10" selected>VOLATILITY 10 INDEX</option>
+    <option value="R_25">VOLATILITY 25 INDEX</option>
+    <option value="R_50">VOLATILITY 50 INDEX</option>
+    <option value="R_75">VOLATILITY 75 INDEX</option>
+    <option value="R_100">VOLATILITY 100 INDEX</option>
+</optgroup>
+<optgroup label="Volatility (1s) Indices">
+    <option value="1HZ10V">VOLATILITY 10 (1S) INDEX</option>
+    <option value="1HZ15V">VOLATILITY 15 (1S) INDEX</option>
+    <option value="1HZ25V">VOLATILITY 25 (1S) INDEX</option>
+    <option value="1HZ30V">VOLATILITY 30 (1S) INDEX</option>
+    <option value="1HZ50V">VOLATILITY 50 (1S) INDEX</option>
+    <option value="1HZ75V">VOLATILITY 75 (1S) INDEX</option>
+    <option value="1HZ90V">VOLATILITY 90 (1S) INDEX</option>
+    <option value="1HZ100V">VOLATILITY 100 (1S) INDEX</option>
+</optgroup>
+<optgroup label="Jump Indices">
+    <option value="JD10">JUMP 10 INDEX</option>
+    <option value="JD25">JUMP 25 INDEX</option>
+    <option value="JD50">JUMP 50 INDEX</option>
+    <option value="JD75">JUMP 75 INDEX</option>
+    <option value="JD100">JUMP 100 INDEX</option>
+</optgroup>
+<optgroup label="Daily Reset Indices">
+    <option value="RDBULL">BULL MARKET INDEX</option>
+    <option value="RDBEAR">BEAR MARKET INDEX</option>
+</optgroup>
+<optgroup label="Crash/Boom Indices">
+    <option value="BOOM300N">BOOM 300 INDEX</option>
+    <option value="BOOM500">BOOM 500 INDEX</option>
+    <option value="BOOM600">BOOM 600 INDEX</option>
+    <option value="BOOM900">BOOM 900 INDEX</option>
+    <option value="BOOM1000">BOOM 1000 INDEX</option>
+    <option value="CRASH300N">CRASH 300 INDEX</option>
+    <option value="CRASH500">CRASH 500 INDEX</option>
+    <option value="CRASH600">CRASH 600 INDEX</option>
+    <option value="CRASH900">CRASH 900 INDEX</option>
+    <option value="CRASH1000">CRASH 1000 INDEX</option>
+</optgroup>
+<optgroup label="Step Indices">
+    <option value="stpRNG">STEP INDEX 100</option>
+    <option value="stpRNG2">STEP INDEX 200</option>
+    <option value="stpRNG3">STEP INDEX 300</option>
+    <option value="stpRNG4">STEP INDEX 400</option>
+    <option value="stpRNG5">STEP INDEX 500</option>
+</optgroup>
+<optgroup label="Range Break Indices">
+    <option value="RB100">RANGE BREAK 100 INDEX</option>
+    <option value="RB200">RANGE BREAK 200 INDEX</option>
+</optgroup>
+<optgroup label="Forex Baskets">
+    <option value="WLDAUD">AUD BASKET</option>
+    <option value="WLDEUR">EUR BASKET</option>
+    <option value="WLDGBP">GBP BASKET</option>
+    <option value="WLDUSD">USD BASKET</option>
+</optgroup>
+<optgroup label="Commodity Baskets">
+    <option value="WLDXAU">GOLD BASKET</option>
+</optgroup>
+    </select>
+        <input class="custom-edgeshape" type="text" id="stake_input" placeholder="STAKE" title="Enter your initial bet amount (e.g., $10). This is how much you'll risk on each trade.">
+    </div>
+  
+      <!-- Secondary Input Row -->
+    <div class="input-row">
+        <input class="custom-edgeshape" type="text" id="takeprofit_input" placeholder="TAKE PROFIT" title="Set your profit target (e.g., $100). Trading will stop automatically when you reach this profit amount.">
+      <input class="custom-edgeshape" type="number" id="maximum_losses" min="1" placeholder="MAXIMUM LOSSES" onchange="updateStoplossInput()" title="Maximum number of consecutive losing trades before stopping. Used for risk management and martingale strategy.">
+    </div>
+  
+      <!-- Strategy Selection -->
+      <div class="input-row">
+  <label class="square-radio" for="martingaleCheckbox" title="Martingale strategy: Increase your stake after each loss to recover losses and make profit. Higher risk, higher potential reward.">
+    <input type="checkbox" id="martingaleCheckbox" onchange="toggleStrategy('martingale')">
+    Martingale
+  </label>
+  <label class="square-radio" for="stakeListCheckbox" title="Use a custom list of stake amounts for each trade. Allows precise control over your betting sequence.">
+    <input type="checkbox" id="stakeListCheckbox" onchange="toggleStrategy('stakeList')">
+    Stake List
+  </label>
+  <label class="square-radio" for="predictionListRadio" title="Use a predefined list of Over/Under predictions with specific digits. Allows automated prediction cycling.">
+    <input type="checkbox" id="predictionListRadio" onchange="togglePredictionList()">
+    Prediction List
+  </label>
+  </div>
+  <div class="input-row">
+    <input type="number" class="custom-edgeshape" id="barrier" placeholder="PREDICTION NUMBER" min="0" max="9" title="Enter a digit (0-9) to predict if the last digit will be Over or Under this number. Essential for Over/Under trading strategy.">
+    <input class="custom-edgeshape" type="text" id="stoploss_input" placeholder="STOPLOSS" readonly title="Total loss limit. Trading will stop if your losses reach this amount. This is calculated automatically based on your strategy.">
+  </div>
+  
+      <!-- Duration Selection -->
+      <div class="input-row">
+  <label class="square-radio" for="ticksRadio" title="Set trade duration in ticks. Each tick is a price movement. Shorter duration = faster trades.">
+    <input type="radio" id="ticksRadio" name="tickDuration" value="ticks" onclick="showAdditionalInputs('ticks')">
+    Ticks
+  </label>
+  <label class="square-radio" for="durationRadio" title="Set trade duration in minutes. Longer duration allows more time for market movement but ties up capital longer.">
+    <input type="radio" id="durationRadio" name="tickDuration" value="duration" onclick="showAdditionalInputs('duration')">
+    Duration
+  </label>
+      </div>
+      <div id="predictionListInputs" class="additional-inputs">
+        <div id="predictionListContainer">
+          <div class="prediction-set" data-set-number="Set 1">
+            <div class="prediction-row">
+              <select class="prediction-type custom-edgeshape" onchange="updateCurrentPredictionDisplay()">
+                <option value="DIGITOVER">O</option>
+                <option value="DIGITUNDER">U</option>
+              </select>
+              <input type="number" class="prediction-number custom-edgeshape" min="0" max="9" value="0" onchange="updateCurrentPredictionDisplay()">
+              <button class="add-prediction custom-edgeshape" onclick="addPredictionRow()">+</button>
+              <button class="delete-prediction custom-edgeshape" onclick="deletePredictionRow(this)">-</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Dynamic Additional Inputs Container -->
+      <div class="additional-inputs-container">
+        <div id="martingaleInputs" class="additional-inputs">
+          <label for="martingaleDigitInput">Digit:</label>
+          <input type="number" value="2.2" id="martingaleDigitInput" min="1" title="Multiplier for increasing stake after each loss. 2.2 means each losing trade will increase the next stake by 2.2x. Higher values = faster recovery but higher risk.">
+        </div>
+        
+        <div id="stakeListInputs" class="additional-inputs">
+          <label for="stakeListInput">Stakes:</label>
+          <div id="stakeListContainer"></div>
+        </div>
+
+        
+  
+  <div id="ticksInputs" class="additional-inputs">
+    <label for="ticksInput">Ticks:</label>
+    <input type="number" id="ticksInput" placeholder="Ticks" value="1" title="Number of ticks (price movements) for each trade duration. 1 tick = very fast trade, 5+ ticks = longer trade with more market data.">
+  </div>
+  
+  <div id="durationInputs" class="additional-inputs">
+    <label for="durationInput">Duration:</label>
+          <input type="number" id="durationInput" placeholder="Duration" title="Trade duration in minutes. Longer durations give more time for market movement but slower trading frequency.">
+    <select id="durationUnit" title="Time unit for trade duration. Currently only minutes are supported.">
+            <option value="m" selected>Mins</option>
+    </select>
+        </div>
+  </div>
+  
+      <!-- Prediction and Stop Loss -->
+      
+    </div>
+
+    <!-- Error Display -->
+  <div id="errorContainer"></div>
+
+    <!-- Market Selection Button -->
+    <div class="market-selection-panel">
+  <div class="combinedContainer">
+    <button id="combinedButton" class="custom-edgeshape">
+          <span id="evenSection">OVER</span>
+          <span id="oddSection">UNDER</span>
+    </button>
+  </div>
+  </div>  
+  
+    <!-- Trading Summary -->
+    <div id="tradingSummary"></div>
+
+    <!-- Current Prediction Display - Independent -->
+    <div id="currentPredictionDisplay">
+      <span id="currentPredictionType">-</span> <span id="currentPredictionNumber">-</span>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="startbutton">
+      <button id="tradeButton" class="custom-edgeshape-transition">Start Trades</button>
+      <button id="pauseButton" class="custom-edgeshape-transition">Pause</button>
+      <button id="testPopupButton" class="custom-edgeshape-transition" onclick="testUniversalPopup()" style="display: none;">Test Popup</button>
+  </div>
+  
+    <!-- Trading Tables -->
+    <div class="tables-wrapper">
+      <div class="open-contracts-container">
+      <table id="openContractsTable">
+          <thead>
+            <tr>
+                  <th>Profit</th>
+                  <th>Status</th>
+            <th>Type</th>
+            <th>Price</th>
+            <th>Spot</th>
+              </tr>
+          </thead>
+          <tbody>
+          <!-- Open contracts will be added here dynamically -->
+          </tbody>
+      </table>
+      </div>
+      <div class="trade-history-container">
+        <div class="recent-trades">
+          <div class="recent-trades-header">
+            <span class="recent-title">Recent Trades</span>
+            <button class="view-all-btn" onclick="showTradeHistoryPopup()">View All</button>
+          </div>
+          <!-- Trade Cards Container -->
+          <div class="trade-cards-container" id="tradeCardsContainer">
+            <!-- Trade cards will be added here dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profit Animation Container -->
+  <div class="profit-popup" id="profitPopup">
+    <div class="profit-popup-content" id="profitPopupContent">
+      +$0.00
+    </div>
+  </div>
+
+  <!-- Popup Overlay -->
+  <div class="overlay" id="overlay">
+    <div class="popup">
+      <p id="popupMessage"></p>
+      
+      <!-- Social Sharing -->
+      <div class="container1">
+        <div class="a2a_kit a2a_kit_size_32 a2a_default_style" data-a2a-url="www.elitescopetrader.com" data-a2a-title="Check out my profits today. #tradewiththebest">
+          <a class="a2a_button_whatsapp a2a_counter"></a>
+          <a class="a2a_button_x a2a_counter"></a>
+          <a class="a2a_button_twitter a2a_counter"></a>
+          <a class="a2a_button_facebook a2a_counter"></a>
+          <button class="share-button" style="background-image: url('https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png'); background-size: cover; width: 33px; height: 33px; border: none; margin: 0; cursor: pointer;"></button>
+          </div>
+      </div>
+  
+      <!-- Action Buttons -->
+      <div class="container2">
+          <button onclick="shareAsAffiliate()" style="background-color: #28a745; color: #fff; border: none; border-radius: 5px; padding: 10px; cursor: pointer;">
+              <i class="fa fa-users"></i> Share as an Affiliate
+          </button>
+          <button onclick="shareWithCommunity()" style="background-color: #007bff; color: #fff; border: none; border-radius: 5px; padding: 10px; margin-top: 10px; cursor: pointer;">
+              <i class="fa fa-share-alt"></i> Share with Elite Community
+          </button>
+      </div>
+      
+      <!-- Close Button -->
+          <div class="close-footer">
+              <button class="close-btn-footer" onclick="closePopup()">Close</button>
+      </div>
+          </div>
+      </div>
+
+    <!-- Trade History Popup -->
+    <div class="trade-history-popup" id="tradeHistoryPopup">
+      <div class="trade-history-popup-content">
+        <div class="trade-history-popup-header">
+          <div class="trade-history-popup-title">Full Trade History</div>
+          <button class="trade-history-close-btn" onclick="closeTradeHistoryPopup()">
+            <i class="bx bx-x"></i>
+          </button>
+        </div>
+        <div class="trade-history-popup-body">
+          <!-- Trade Cards Popup Container -->
+          <div class="trade-cards-popup-container" id="tradeCardsPopupContainer">
+            <!-- Full trade history cards will be added here dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+        // ===== ENHANCED TRADE CARDS SYSTEM =====
+        let updateCardsCooldown = false;
+        let lastCardsUpdate = 0;
+        let currentTradeHistory = [];
+
+        // Initialize arrays at the top level to ensure they exist
+        if (typeof window.openContracts === 'undefined') {
+            window.openContracts = [];
+        }
+
+        if (typeof window.tradeHistory === 'undefined') {
+            window.tradeHistory = [];
+        }
+
+        // Create individual trade card with STRICTER VALIDATION
+        function createTradeCard(contract, isNew = false) {
+            // STRICTER VALIDATION: Check if contract is valid and has required properties
+            if (!contract || 
+                typeof contract !== 'object' || 
+                !contract.contract_id || 
+                !contract.status ||
+                contract.profit === undefined) {
+                console.warn('Invalid contract data:', contract);
+                return null; // Return null instead of creating invalid card
+            }
+            
+            const card = document.createElement('div');
+            card.className = `trade-card ${contract.status || 'open'}`;
+            
+            if (isNew) {
+                card.classList.add('new-trade');
+            }
+            
+            // Determine contract type display
+            let contractTypeDisplay = contract.contract_type || 'UNKNOWN';
+            let typeClass = 'neutral';
+            
+            if (contract.contract_type === "DIGITOVER") {
+                contractTypeDisplay = "OVER";
+                typeClass = "over";
+            } else if (contract.contract_type === "DIGITUNDER") {
+                contractTypeDisplay = "UNDER";
+                typeClass = "under";
+            }
+            
+            // Format values with better error handling
+            const profit = parseFloat(contract.profit || 0);
+            const buyPrice = contract.buy_price ? parseFloat(contract.buy_price).toFixed(2) : '0.00';
+            const exitSpot = contract.exit_tick ? parseFloat(contract.exit_tick).toFixed(2) : '0.00';
+            const status = contract.status || 'OPEN';
+            
+            card.innerHTML = `
+        <div class="trade-card-row">
+          <div class="trade-item">
+            <span class="label"></span>
+            <span class="value profit ${profit >= 0 ? 'positive' : 'negative'}">
+              ${profit >= 0 ? '+' : ''}$${profit.toFixed(2)}
+            </span>
+          </div>
+          <div class="trade-item">
+            <span class="label"></span>
+            <span class="value status ${status.toLowerCase()}">${status}</span>
+          </div>
+          <div class="trade-item">
+            <span class="label"></span>
+            <span class="value">${contractTypeDisplay}</span>
+          </div>
+          <div class="trade-item">
+            <span class="label"></span>
+            <span class="value">$${buyPrice}</span>
+          </div>
+          <div class="trade-item">
+            <span class="label"></span>
+            <span class="value">${exitSpot}</span>
+          </div>
+        </div>
+      `;
+            return card;
+        }
+
+        // Update main dashboard cards with BETTER VALIDATION
+        function updateRecentTrades() {
+            const now = Date.now();
+            
+            // Anti-flicker: Prevent rapid updates
+            if (updateCardsCooldown || (now - lastCardsUpdate < 500)) {
+                return;
+            }
+            
+            updateCardsCooldown = true;
+            lastCardsUpdate = now;
+            
+            const container = document.getElementById('tradeCardsContainer');
+            const popupContainer = document.getElementById('tradeCardsPopupContainer');
+            
+            if (!container) {
+                updateCardsCooldown = false;
+                return;
+            }
+            
+            // ENHANCED VALIDATION: Check if tradeHistory exists and has valid contracts
+            if (!window.tradeHistory || !Array.isArray(window.tradeHistory) || window.tradeHistory.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-trade-state">
+                        <div class="empty-icon">ðŸ“Š</div>
+                        <div class="empty-text">No trades yet</div>
+                        <div class="empty-subtext">Start trading to see your history</div>
+                    </div>
+                `;
+                updateCardsCooldown = false;
+                return;
+            }
+            
+            // Filter out invalid contracts with stricter criteria
+            const validTrades = window.tradeHistory.filter(contract => 
+                contract && 
+                typeof contract === 'object' && 
+                contract.contract_id && 
+                contract.status &&
+                contract.profit !== undefined // Ensure profit exists
+            );
+            
+            if (validTrades.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-trade-state">
+                        <div class="empty-icon">ðŸ“Š</div>
+                        <div class="empty-text">No valid trades</div>
+                        <div class="empty-subtext">Waiting for valid trade data</div>
+                    </div>
+                `;
+                updateCardsCooldown = false;
+                return;
+            }
+            
+            // Anti-flicker: Only update if data changed
+            if (JSON.stringify(currentTradeHistory) === JSON.stringify(validTrades)) {
+                updateCardsCooldown = false;
+                return;
+            }
+            
+            currentTradeHistory = [...validTrades];
+            
+            // Determine how many cards to show based on container width
+            const containerWidth = container.clientWidth;
+            let tradesToShow;
+            
+            if (containerWidth >= 800) {
+                tradesToShow = validTrades.slice(0, 15);
+            } else if (containerWidth >= 600) {
+                tradesToShow = validTrades.slice(0, 10);
+            } else if (containerWidth >= 400) {
+                tradesToShow = validTrades.slice(0, 6);
+            } else {
+                tradesToShow = validTrades.slice(0, 3);
+            }
+            
+            // Anti-flicker: Use DocumentFragment for batch update
+            const fragment = document.createDocumentFragment();
+            
+            tradesToShow.forEach((contract, index) => {
+                if (!contract || !contract.contract_id) return; // Stricter check
+                
+                const card = createTradeCard(contract, index === 0 && validTrades.length > 0);
+                if (card) { // Only append if card was created successfully
+                    fragment.appendChild(card);
+                }
+            });
+            
+            // Anti-flicker: Single DOM update
+            container.innerHTML = '';
+            
+            // Only append if we have valid cards
+            if (fragment.children.length > 0) {
+                container.appendChild(fragment);
+            } else {
+                container.innerHTML = `
+                    <div class="empty-trade-state">
+                        <div class="empty-icon">ðŸ“Š</div>
+                        <div class="empty-text">No displayable trades</div>
+                        <div class="empty-subtext">Trade data is incomplete</div>
+                    </div>
+                `;
+            }
+            
+            // Update popup if open
+            if (popupContainer && document.getElementById('tradeHistoryPopup').style.display === 'flex') {
+                updateTradeHistoryPopupCards();
+            }
+            
+            setTimeout(() => {
+                updateCardsCooldown = false;
+            }, 500);
+        }
+
+        // Update popup cards with BETTER VALIDATION
+        function updateTradeHistoryPopupCards() {
+            const popupContainer = document.getElementById('tradeCardsPopupContainer');
+            if (!popupContainer) return;
+            
+            // ENHANCED VALIDATION: Check if tradeHistory exists and has valid contracts
+            if (!window.tradeHistory || !Array.isArray(window.tradeHistory) || window.tradeHistory.length === 0) {
+                popupContainer.innerHTML = `
+                    <div class="empty-trade-state">
+                        <div class="empty-icon">ðŸ“Š</div>
+                        <div class="empty-text">No trade history yet</div>
+                        <div class="empty-subtext">Start trading to build your history</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            const validTrades = window.tradeHistory.filter(contract => 
+                contract && 
+                contract.contract_id && 
+                contract.status &&
+                contract.profit !== undefined
+            );
+            
+            if (validTrades.length === 0) {
+                popupContainer.innerHTML = `
+                    <div class="empty-trade-state">
+                        <div class="empty-icon">ðŸ“Š</div>
+                        <div class="empty-text">No valid trades</div>
+                        <div class="empty-subtext">Waiting for valid trade data</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            const fragment = document.createDocumentFragment();
+            
+            validTrades.forEach((contract, index) => {
+                if (!contract || !contract.contract_id) return;
+                const card = createTradeCard(contract, index === 0 && validTrades.length > 0);
+                if (card) {
+                    fragment.appendChild(card);
+                }
+            });
+            
+            popupContainer.innerHTML = '';
+            
+            // Only append if we have valid cards
+            if (fragment.children.length > 0) {
+                popupContainer.appendChild(fragment);
+            } else {
+                popupContainer.innerHTML = `
+                    <div class="empty-trade-state">
+                        <div class="empty-icon">ðŸ“Š</div>
+                        <div class="empty-text">No displayable trades</div>
+                        <div class="empty-subtext">Trade data is incomplete</div>
+                    </div>
+                `;
+            }
+        }
+
+        // Popup functions
+        function showTradeHistoryPopup() {
+            const popup = document.getElementById('tradeHistoryPopup');
+            popup.style.display = 'flex';
+            updateTradeHistoryPopupCards();
+            
+            window.popupUpdateInterval = setInterval(() => {
+                if (popup.style.display === 'flex') {
+                    updateTradeHistoryPopupCards();
+                }
+            }, 1000);
+        }
+
+        function closeTradeHistoryPopup() {
+            const popup = document.getElementById('tradeHistoryPopup');
+            popup.style.display = 'none';
+            
+            if (window.popupUpdateInterval) {
+                clearInterval(window.popupUpdateInterval);
+                window.popupUpdateInterval = null;
+            }
+        }
+
+        // Initialize trade cards system with ENHANCED SAFETY
+        let resizeTimeout;
+        function handleResize() {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                updateRecentTrades();
+            }, 250);
+        }
+
+        function initTradeCards() {
+            // Ensure tradeHistory is properly initialized
+            if (!window.tradeHistory || !Array.isArray(window.tradeHistory)) {
+                window.tradeHistory = [];
+            }
+            
+            // Initialize with empty arrays
+            currentTradeHistory = [];
+            
+            // Force initial empty state
+            updateRecentTrades();
+            
+            window.addEventListener('resize', handleResize);
+            
+            console.log('Trade cards system initialized with empty state');
+        }
+
+        // ===== ORIGINAL TRADER LOGIC =====
+        document.getElementById("evenSection").textContent = "OVER";
+        document.getElementById("oddSection").textContent = "UNDER";
+
+        // Function to share as an affiliate
+        function shareAsAffiliate() {
+            window.open("https://elitescopeaffiliate.goaffpro.com/", "_blank");
+        }
+
+        // Function to share with community
+        function shareWithCommunity() {
+            window.open("https://www.elitescopetraders.com/group/synthetic-indices-community-1/discussion", "_blank");
+        }
+
+        // Function to close popup
+        function closePopup() {
+            var overlay = document.getElementById("overlay");
+            overlay.style.display = "none";
+        }
+
+        // Extract OAuth token from URL from the search bar
+        const urlParams = new URLSearchParams(window.location.search);
+        const token1 = sessionStorage.getItem("token1");
+        const token2 = sessionStorage.getItem("token2");
+        const acct1 = sessionStorage.getItem("acct1");
+        const acct2 = sessionStorage.getItem("acct2");
+        const cur1 = sessionStorage.getItem("cur1");
+        const cur2 = sessionStorage.getItem("cur2");
+        let lastProcessedContractId = null;
+        let lastTradedContractId = null;
+        let lastContractId = null;
+
+        // Send a ping message to the server every 30 seconds
+        setInterval(() => {
+            const pingPayload = JSON.stringify({
+                ping: 1,
+            });
+            if (websocket && websocket.readyState === WebSocket.OPEN) {
+                websocket.send(pingPayload);
+            }
+        }, 30000);
+
+        const app_id = sessionStorage.getItem("app_id_session");
+        let selectedAuth = "";
+        let auth_token = "";
+        let CurrentEven = "";
+        let CurrentOdd = "";
+        let previousLossCount = 0;
+        let totalTrades = 0;
+        let printednet = 0;
+        let currentPredictionSet = 0;
+
+        // Token handling
+        window.addEventListener('storage', function(event) {
+            if (event.key === 'selectedAuth') {
+                location.reload();
+            }
+        });
+
+        selectedAuth = sessionStorage.getItem("selectedAuth");
+        auth_token = selectedAuth;
+        console.log("this is selected auth in the trader" + selectedAuth);
+
+        // Even and odd percentage
+        window.addEventListener('storage', function(event) {
+            if (event.key === 'CurrentEven' || event.key === 'CurrentOdd') {
+                const currentEven = parseFloat(sessionStorage.getItem('CurrentEven')) || 0;
+                const currentOdd = parseFloat(sessionStorage.getItem('CurrentOdd')) || 0;
+
+                const total = currentEven + currentOdd;
+                const evenPercentage = (currentEven / total) * 100;
+                const oddPercentage = (currentOdd / total) * 100;
+
+                document.getElementById('evenSection').style.width = evenPercentage + '%';
+                document.getElementById('evenSection').textContent = 'OVER: ' + evenPercentage.toFixed(2) + '%';
+                document.getElementById('oddSection').style.width = oddPercentage + '%';
+                document.getElementById('oddSection').textContent = 'UNDER: ' + oddPercentage.toFixed(2) + '%';
+            }
+        });
+
+        let websocket = new WebSocket(`wss://ws.derivws.com/websockets/v3?app_id=${app_id}`);
+        let isTrading = false;
+        let isPaused = false;
+        let contractType = "DIGITDIFF";
+
+        // Error handling
+        websocket.addEventListener("message", (event) => {
+            const receivedMessage = JSON.parse(event.data);
+
+            if (receivedMessage.msg_type === "proposal") {
+                if (receivedMessage.error) {
+                    console.error("Proposal error:", receivedMessage.error);
+                    console.log("Error message:", receivedMessage.error.message);
+
+                    const errorContainer = document.getElementById("errorContainer");
+                    errorContainer.textContent = receivedMessage.error.message;
+                    errorContainer.style.color = "red";
+                    errorContainer.style.fontSize = "12px";
+
+                    setTimeout(() => {
+                        errorContainer.textContent = "";
+                    }, 3000);
+                }
+            } else {
+                console.log("Received message:", receivedMessage);
+            }
+        });
+
+        // ENHANCED handleOpenContractResponse function
+        function handleOpenContractResponse(contractDetails) {
+            // STRICTER VALIDATION: Only process valid contracts with required properties
+            if (!contractDetails || 
+                !contractDetails.contract_id || 
+                !contractDetails.status ||
+                contractDetails.profit === undefined) {
+                console.warn('Invalid contract details received:', contractDetails);
+                return;
+            }
+
+            const existingOpenIndex = window.openContracts.findIndex(
+                (contract) => contract.contract_id === contractDetails.contract_id
+            );
+
+            if (contractDetails.status !== "open") {
+                if (existingOpenIndex !== -1) {
+                    window.openContracts.splice(existingOpenIndex, 1);
+                }
+
+                const existingHistoryIndex = window.tradeHistory.findIndex(
+                    (contract) => contract.contract_id === contractDetails.contract_id
+                );
+                if (existingHistoryIndex === -1) {
+                    window.tradeHistory.unshift(contractDetails);
+                } else {
+                    window.tradeHistory[existingHistoryIndex] = contractDetails;
+                }
+            } else {
+                if (existingOpenIndex !== -1) {
+                    window.openContracts[existingOpenIndex] = contractDetails;
+                } else {
+                    window.openContracts.unshift(contractDetails);
+                }
+            }
+
+            if (contractDetails.status === "won") {
+                playPositiveSound();
+            } else if (contractDetails.status === "lost") {
+                playNegativeSound();
+            }
+
+            updateOpenContractsTable();
+            updateTradeHistoryTable();
+
+            lastContractId = contractDetails.contract_id;
+        }
+
+        function updateOpenContractsTable() {
+            const tableBody = document.getElementById("openContractsTable").getElementsByTagName("tbody")[0];
+            tableBody.innerHTML = "";
+
+            window.openContracts.forEach((contract) => {
+                // Only add valid contracts to table
+                if (!contract || !contract.contract_id) return;
+                
+                const row = tableBody.insertRow();
+                const cell1 = row.insertCell(0);
+                const cell2 = row.insertCell(1);
+                const cell3 = row.insertCell(2);
+                const cell4 = row.insertCell(3);
+                const cell5 = row.insertCell(4);
+
+                cell1.textContent = contract.profit;
+                cell2.textContent = contract.status;
+                cell3.textContent = contract.contract_type === "DIGITOVER" ? "OVER" : contract.contract_type === "DIGITUNDER" ? "UNDER" : contract.contract_type;
+                cell4.textContent = contract.buy_price;
+                cell5.textContent = contract.exit_tick;
+            });
+        }
+
+        // ENHANCED updateTradeHistoryTable function
+        function updateTradeHistoryTable() {
+            let totalTrades = 0;
+            let netProfit = 0;
+
+            // Only process valid contracts
+            const validTrades = window.tradeHistory.filter(contract => 
+                contract && 
+                contract.contract_id &&
+                contract.profit !== undefined
+            );
+
+            validTrades.forEach((contract) => {
+                netProfit += parseFloat(contract.profit || 0);
+                totalTrades++;
+            });
+
+            const netProfitElement = document.getElementById("netProfit");
+            if (netProfitElement) {
+                netProfitElement.textContent = "$" + netProfit.toFixed(2);
+                updateNetProfitColor(netProfit);
+            }
+
+            const takeProfit = getCurrencyValue("takeprofit_input");
+            if (takeProfit > 0 && netProfit >= takeProfit && totalTrades > 0) {
+                const universalPopup = ensureUniversalPopup();
+                if (universalPopup) {
+                    const takeProfitHit = universalPopup.checkTakeProfit(netProfit, takeProfit);
+                    if (takeProfitHit) {
+                        stopTrading(`Take Profit Reached! Net Profit: $${netProfit.toFixed(2)}`);
+                    }
+                }
+            }
+
+            const tradesTakenElement = document.getElementById("tradesTaken");
+            if (tradesTakenElement) {
+                tradesTakenElement.textContent = `Trades Taken: ${totalTrades}`;
+            }
+
+            printednet = netProfit;
+            
+            // Update trade cards
+            updateRecentTrades();
+        }
+
+        function stopTrading(message) {
+            isTrading = false;
+            stopTradingCalled = true;
+
+            function showPopup(message) {
+                var overlay = document.getElementById("overlay");
+                var popupMessage = document.getElementById("popupMessage");
+                overlay.style.display = "flex";
+
+                const imageUrl = `https://placehold.co/350/020024/ffffff?text=${message}&font=roboto&background=020024&color=fff&fontsize=54px&border_radius=10`;
+                popupMessage.innerHTML = `${message}</span> <br> <img src="${imageUrl}" style="max-width: 100%; margin-top: 20px; border-radius: 10px;">`;
+
+                const NewMessage = "https://eliteshare.web.app/og.html";
+
+                document.querySelectorAll(".a2a_kit").forEach(function (element) {
+                    element.setAttribute("data-a2a-url", NewMessage);
+                });
+                document.querySelectorAll(".a2a_kit").forEach(function (element) {
+                    element.setAttribute("data-a2a-title", message);
+                });
+
+                document.querySelector(".popup").classList.add("show");
+                document.querySelector(".share-button").addEventListener("click", shareMessage);
+
+                function shareMessage() {
+                    if (navigator.share) {
+                        navigator.share({
+                            title: "Share via",
+                            text: message,
+                        })
+                        .then(() => console.log("Successful share"))
+                        .catch((error) => console.log("Error sharing:", error));
+                    } else {
+                        alert("Web Share API is not supported in this browser.");
+                    }
+                }
+            }
+
+            showPopup(message);
+
+            var tradeButton = document.querySelector("#tradeButton");
+            var pauseButton = document.querySelector("#pauseButton");
+            tradeButton.style.backgroundColor = "";
+            tradeButton.style.color = "";
+            tradeButton.style.animation = "";
+            tradeButton.classList.remove("clicked");
+            tradeButton.innerText = "Start Trades";
+            var initialText = tradeButton.innerText;
+            pauseButton.style.display = "none";
+            var altText = "Placing Trades";
+            var stopText = "Stop Trading";
+            var isClicked = false;
+            var isButtonDisabled = false;
+
+            tradeButton.addEventListener("click", function () {
+                if (isButtonDisabled) {
+                    return;
+                }
+
+                isClicked = !isClicked;
+                tradeButton.classList.toggle("clicked");
+                tradeButton.innerText = isClicked ? altText : initialText;
+                tradeButton.style.backgroundColor = isClicked ? "#1a1a3b" : "";
+                tradeButton.style.animation = isClicked ? "pulse 1s infinite" : "";
+                pauseButton.style.display = isClicked ? "block" : "none";
+
+                if (isClicked) {
+                    isButtonDisabled = true;
+                    tradeButton.disabled = true;
+                    setTimeout(function () {
+                        isButtonDisabled = false;
+                        tradeButton.disabled = false;
+                        tradeButton.innerText = stopText;
+                    }, 2000);
+                }
+            });
+        }
+
+        function printSummary(Selected_amount, previousLossCount) {
+            console.log("Net Profit: $" + printednet.toFixed(2));
+            console.log("Selected Amount: $" + Selected_amount.toFixed(2));
+            const stopLoss = parseFloat(document.getElementById("stoploss_input").value);
+            console.log("Stop Loss: " + stopLoss);
+            console.log("is the loss count" + previousLossCount);
+            let maximumLosses = parseFloat(document.getElementById("maximum_losses").value);
+
+            console.log("Max count is " + maximumLosses);
+
+            if (previousLossCount >= parseFloat(document.getElementById("maximum_losses").value)) {
+                function showPopup(message) {
+                    const overlay = document.createElement("div");
+                    overlay.style.position = "fixed";
+                    overlay.style.top = "0";
+                    overlay.style.left = "0";
+                    overlay.style.width = "100%";
+                    overlay.style.height = "100%";
+                    overlay.style.backgroundColor = "rgba(0, 0, 0, 0.5)";
+                    overlay.style.display = "flex";
+                    overlay.style.justifyContent = "center";
+                    overlay.style.alignItems = "center";
+                    overlay.style.zIndex = "1000";
+
+                    const popupBox = document.createElement("div");
+                    popupBox.style.background = "#fff";
+                    popupBox.style.padding = "20px";
+                    popupBox.style.borderRadius = "5px";
+                    popupBox.style.boxShadow = "0 0 10px rgba(0, 0, 0, 0.3)";
+
+                    const messageElement = document.createElement("p");
+                    messageElement.textContent = message;
+                    popupBox.appendChild(messageElement);
+
+                    const closeButton = document.createElement("button");
+                    closeButton.textContent = "Close";
+                    closeButton.style.marginTop = "10px";
+                    closeButton.style.padding = "5px 15px";
+                    closeButton.style.border = "none";
+                    closeButton.style.borderRadius = "5px";
+                    closeButton.style.background = "#1a1a3b";
+                    closeButton.style.color = "#fff";
+                    closeButton.style.cursor = "pointer";
+                    closeButton.addEventListener("click", function () {
+                        document.body.removeChild(overlay);
+                    });
+                    popupBox.appendChild(closeButton);
+
+                    overlay.appendChild(popupBox);
+                    document.body.appendChild(overlay);
+                }
+
+                showPopup("Max Loss Streak");
+                console.log("Max streak reached");
+                isTrading = false;
+                stopTradingCalled = false;
+
+                var tradeButton = document.querySelector("#tradeButton");
+                var pauseButton = document.querySelector("#pauseButton");
+                tradeButton.style.backgroundColor = "";
+                tradeButton.style.color = "";
+                tradeButton.style.animation = "";
+                tradeButton.classList.remove("clicked");
+                tradeButton.innerText = "Start Trades";
+                var initialText = tradeButton.innerText;
+                pauseButton.style.display = "none";
+                var altText = "Placing Trades";
+                var stopText = "Stop Trading";
+                var isClicked = false;
+                var isButtonDisabled = false;
+
+                tradeButton.addEventListener("click", function () {
+                    if (isButtonDisabled) {
+                        return;
+                    }
+
+                    isClicked = !isClicked;
+                    tradeButton.classList.toggle("clicked");
+                    tradeButton.innerText = isClicked ? altText : initialText;
+                    tradeButton.style.backgroundColor = isClicked ? "#1a1a3b" : "";
+                    tradeButton.style.animation = isClicked ? "pulse 1s infinite" : "";
+                    pauseButton.style.display = isClicked ? "block" : "none";
+
+                    if (isClicked) {
+                        isButtonDisabled = true;
+                        tradeButton.disabled = true;
+                        setTimeout(function () {
+                            isButtonDisabled = false;
+                            tradeButton.disabled = false;
+                            tradeButton.innerText = stopText;
+                        }, 2000);
+                    }
+                });
+            }
+        }
+
+        pauseCheck();
+        function pauseCheck() {
+            const pauseButton = document.getElementById("pauseButton");
+
+            pauseButton.addEventListener("click", function () {
+                isPaused = !isPaused;
+
+                if (isPaused) {
+                    isTrading = false;
+                    console.log("Application is paused");
+                    console.log("Previous loss after one click " + previousLossCount);
+                    var button = document.querySelector("#pauseButton");
+                    button.innerText = "Resume";
+                    button.style.backgroundColor = "";
+                    button.style.color = "";
+                    button.style.animation = "";
+                    tradeButton.style.display = "none";
+                } else {
+                    console.log("Application is resumed");
+                    console.log("Previous loss after one click but here " + previousLossCount);
+                    var button = document.querySelector("#pauseButton");
+                    button.innerText = "Pause";
+                    button.style.backgroundColor = "";
+                    button.style.color = "";
+                    button.style.animation = "";
+                    tradeButton.style.display = "block";
+                    var isResuming = false;
+
+                    if (!isResuming) {
+                        isResuming = true;
+                        button.disabled = true;
+                        button.innerText = "Resuming";
+                        button.style.animation = isResuming ? "pulse 1s infinite" : "";
+                        setTimeout(function () {
+                            isResuming = false;
+                            button.disabled = false;
+                            button.innerText = "Pause";
+                            button.style.animation = "";
+                        }, 3000);
+                    }
+
+                    isTrading = true;
+
+                    websocket.addEventListener("message", (event) => {
+                        const receivedMessage = JSON.parse(event.data);
+                        if (receivedMessage.msg_type === "proposal_open_contract") {
+                            const contract = receivedMessage.proposal_open_contract;
+                            console.log("Current Contract Status" + contract.status);
+                        }
+                    });
+
+                    if (previousLossCount === 0) {
+                        console.log("Previous loss after one click if previousLossCount === 0 " + previousLossCount);
+                        if (isTrading) {
+                            previousLossCount = 0;
+                            let selected_duration_unit;
+                            let selected_duration;
+                            if (stopTradingCalled) {
+                                window.tradeHistory.length = 0;
+                                stopTradingCalled = false;
+                            }
+
+                            const tickDuration = document.querySelector('input[name="tickDuration"]:checked').value;
+
+                            if (tickDuration === "ticks") {
+                                selected_duration_unit = "t";
+                                selected_duration = parseInt(document.getElementById("ticksInput").value);
+                            } else if (tickDuration === "duration") {
+                                selected_duration = parseInt(document.getElementById("durationInput").value);
+                                selected_duration_unit = document.getElementById("durationUnit").value;
+                            }
+
+                            const Selected_Symbol = document.getElementById("symbolInput").value;
+                            let Selected_amount = getCurrencyValue("stake_input");
+
+                            if (document.getElementById("stakeListCheckbox").checked) {
+                                const stakeListContainer = document.getElementById("stakeListContainer");
+                                const firstStake = parseFloat(stakeListContainer.children[0].value);
+                                Selected_amount = firstStake;
+                            }
+
+                            const selectedContractType = document.querySelector('input[name="contractType"]:checked').value;
+                            const selectedBarrier = document.getElementById("barrier").value;
+
+                            const proposalPayload = JSON.stringify({
+                                proposal: 1,
+                                amount: Selected_amount,
+                                basis: "stake",
+                                contract_type: selectedContractType,
+                                currency: "USD",
+                                duration: selected_duration,
+                                duration_unit: selected_duration_unit,
+                                symbol: Selected_Symbol,
+                                barrier: selectedBarrier,
+                            });
+
+                            if (isTrading) {
+                                websocket.send(proposalPayload);
+                            }
+                        }
+                    } else if (previousLossCount > 0) {
+                        console.log("Previous loss after one click if previousLossCount > 0 " + previousLossCount);
+                        let selected_duration_unit;
+                        let selected_duration;
+
+                        const tickDuration = document.querySelector('input[name="tickDuration"]:checked').value;
+
+                        if (tickDuration === "ticks") {
+                            selected_duration_unit = "t";
+                            selected_duration = parseInt(document.getElementById("ticksInput").value);
+                        } else if (tickDuration === "duration") {
+                            selected_duration = parseInt(document.getElementById("durationInput").value);
+                            selected_duration_unit = document.getElementById("durationUnit").value;
+                        }
+
+                        const Selected_Symbol = document.getElementById("symbolInput").value;
+                        const stakeListContainer = document.getElementById("stakeListContainer");
+                        const stakeListInputs = stakeListContainer.getElementsByClassName("stake-input");
+                        const stakeList = Array.from(stakeListInputs).map((input) => parseFloat(input.value));
+
+                        const martingaleCheckbox = document.getElementById("martingaleCheckbox");
+                        const stakeListCheckbox = document.getElementById("stakeListCheckbox");
+
+                        let Selected_amount;
+                        if (martingaleCheckbox.checked) {
+                            const martingaleDigitInput = parseFloat(document.getElementById("martingaleDigitInput").value);
+                            Selected_amount = getCurrencyValue("stake_input") * Math.pow(martingaleDigitInput, previousLossCount);
+                        } else if (stakeListCheckbox.checked) {
+                            const stakeIndex = previousLossCount;
+                            Selected_amount = stakeList[stakeIndex] || getCurrencyValue("stake_input");
+                        } else {
+                            Selected_amount = getCurrencyValue("stake_input");
+                        }
+
+                        printSummary(Selected_amount, previousLossCount);
+
+                        if (Selected_amount % 1 !== 0) {
+                            Selected_amount = Math.floor(Selected_amount * 100) / 100;
+                        }
+
+                        console.log("Stake input is " + stake_input);
+                        console.log("new stake is " + Selected_amount);
+                        console.log("new count is " + previousLossCount);
+
+                        const selectedContractType = document.querySelector('input[name="contractType"]:checked').value;
+                        const selectedBarrier = document.getElementById("barrier").value;
+
+                        const proposalPayload = JSON.stringify({
+                            proposal: 1,
+                            amount: Selected_amount,
+                            basis: "stake",
+                            contract_type: selectedContractType,
+                            currency: "USD",
+                            duration: selected_duration,
+                            duration_unit: selected_duration_unit,
+                            symbol: Selected_Symbol,
+                            barrier: selectedBarrier,
+                        });
+
+                        if (isTrading) {
+                            websocket.send(proposalPayload);
+                            console.log("next");
+                        }
+                    }
+                }
+            });
+        }
+
+        websocket.addEventListener("open", (event) => {
+            console.log("websocket connection established: ", event);
+
+            const authPayload = JSON.stringify({
+                authorize: auth_token,
+            });
+
+            websocket.send(authPayload);
+        });
+
+        websocket.addEventListener("message", (event) => {
+            const receivedMessage = JSON.parse(event.data);
+
+            if (receivedMessage.msg_type === "pong") {
+                console.log("Received pong message from the server");
+            }
+
+            if (receivedMessage.msg_type === "authorize") {
+                console.log("Authorization successful:", receivedMessage);
+                const balanceRequest = JSON.stringify({
+                    balance: 1,
+                    account: "current",
+                    subscribe: 1,
+                    passthrough: {},
+                    req_id: 1,
+                });
+                websocket.send(balanceRequest);
+
+                const subscribePayload = JSON.stringify({
+                    proposal_open_contract: 1,
+                    subscribe: 1,
+                });
+
+                websocket.send(subscribePayload);
+            } else if (receivedMessage.msg_type === "proposal") {
+                console.log("Proposal:", receivedMessage);
+
+                const buyPayload = JSON.stringify({
+                    buy: receivedMessage.proposal.id,
+                    price: receivedMessage.proposal.ask_price,
+                });
+                websocket.send(buyPayload);
+            } else if (receivedMessage.msg_type === "balance") {
+                if (receivedMessage.error) {
+                    console.error("Balance request error:", receivedMessage.error);
+                } else {
+                    document.getElementById("balance").innerText = "Balance: " + receivedMessage.balance.balance;
+                    console.log(balance);
+                }
+            } else if (receivedMessage.msg_type === "proposal_open_contract") {
+                console.log("Open Contract:", receivedMessage);
+                handleOpenContractResponse(receivedMessage.proposal_open_contract);
+
+                const contract = receivedMessage.proposal_open_contract;
+                const profitLoss = contract.profit;
+                console.log("Profit/Loss:", profitLoss);
+
+                if (contract.contract_id !== lastProcessedContractId && contract.status === "lost") {
+                    previousLossCount++;
+                    lastProcessedContractId = contract.contract_id;
+
+                    setTimeout(() => {
+                        animateNetProfitLoss();
+                    }, 100);
+                } else if (contract.contract_id !== lastProcessedContractId && contract.status === "won") {
+                    previousLossCount = 0;
+                    lastProcessedContractId = contract.contract_id;
+
+                    showProfitAnimation(contract.profit);
+
+                    setTimeout(() => {
+                        animateNetProfitWin();
+                    }, 100);
+                }
+
+                if (isTrading && contract.contract_id !== lastTradedContractId && contract.status === "lost") {
+                    lastTradedContractId = contract.contract_id;
+                    console.log("the last contract id issss" + lastTradedContractId);
+                    console.log("the last contract id issss" + lastTradedContractId);
+
+                    let selected_duration_unit;
+                    let selected_duration;
+
+                    const tickDuration = document.querySelector('input[name="tickDuration"]:checked').value;
+
+                    if (tickDuration === "ticks") {
+                        selected_duration_unit = "t";
+                        selected_duration = parseInt(document.getElementById("ticksInput").value);
+                    } else if (tickDuration === "duration") {
+                        selected_duration = parseInt(document.getElementById("durationInput").value);
+                        selected_duration_unit = document.getElementById("durationUnit").value;
+                    }
+
+                    const Selected_Symbol = document.getElementById("symbolInput").value;
+                    const stakeListContainer = document.getElementById("stakeListContainer");
+                    const stakeListInputs = stakeListContainer.getElementsByClassName("stake-input");
+                    const stakeList = Array.from(stakeListInputs).map((input) => parseFloat(input.value));
+
+                    const martingaleCheckbox = document.getElementById("martingaleCheckbox");
+                    const stakeListCheckbox = document.getElementById("stakeListCheckbox");
+
+                    let Selected_amount;
+                    if (martingaleCheckbox.checked) {
+                        const martingaleDigitInput = parseFloat(document.getElementById("martingaleDigitInput").value);
+                        Selected_amount = getCurrencyValue("stake_input") * Math.pow(martingaleDigitInput, previousLossCount);
+                    } else if (stakeListCheckbox.checked) {
+                        const stakeIndex = previousLossCount;
+                        Selected_amount = stakeList[stakeIndex] || getCurrencyValue("stake_input");
+                    } else {
+                        Selected_amount = getCurrencyValue("stake_input");
+                    }
+
+                    printSummary(Selected_amount, previousLossCount);
+
+                    if (Selected_amount % 1 !== 0) {
+                        Selected_amount = Math.floor(Selected_amount * 100) / 100;
+                    }
+
+                    console.log("Stake input is " + stake_input);
+                    console.log("new stake is " + Selected_amount);
+                    console.log("new count is " + previousLossCount);
+
+                    const selectedContractType = document.querySelector('input[name="contractType"]:checked').value;
+                    const selectedBarrier = document.getElementById("barrier").value;
+
+                    const proposalPayload = JSON.stringify({
+                        proposal: 1,
+                        amount: Selected_amount,
+                        basis: "stake",
+                        contract_type: selectedContractType,
+                        currency: "USD",
+                        duration: selected_duration,
+                        duration_unit: selected_duration_unit,
+                        symbol: Selected_Symbol,
+                        barrier: selectedBarrier,
+                    });
+
+                    if (isTrading) {
+                        websocket.send(proposalPayload);
+                        console.log("next");
+                    }
+                } else if (isTrading && contract.contract_id !== lastTradedContractId && contract.status === "won") {
+                    lastTradedContractId = contract.contract_id;
+                    console.log("the last contract id issss" + lastTradedContractId);
+                    console.log("the last contract id issss" + lastTradedContractId);
+
+                    previousLossCount = 0;
+                    let selected_duration_unit;
+                    let selected_duration;
+
+                    const tickDuration = document.querySelector('input[name="tickDuration"]:checked').value;
+
+                    if (tickDuration === "ticks") {
+                        selected_duration_unit = "t";
+                        selected_duration = parseInt(document.getElementById("ticksInput").value);
+                    } else if (tickDuration === "duration") {
+                        selected_duration = parseInt(document.getElementById("durationInput").value);
+                        selected_duration_unit = document.getElementById("durationUnit").value;
+                    }
+
+                    const Selected_Symbol = document.getElementById("symbolInput").value;
+                    let Selected_amount = getCurrencyValue("stake_input");
+
+                    if (document.getElementById("stakeListCheckbox").checked) {
+                        const stakeListContainer = document.getElementById("stakeListContainer");
+                        const firstStake = parseFloat(stakeListContainer.children[0].value);
+                        Selected_amount = firstStake;
+                    }
+
+                    const selectedContractType = document.querySelector('input[name="contractType"]:checked').value;
+                    const selectedBarrier = document.getElementById("barrier").value;
+
+                    const proposalPayload = JSON.stringify({
+                        proposal: 1,
+                        amount: Selected_amount,
+                        basis: "stake",
+                        contract_type: selectedContractType,
+                        currency: "USD",
+                        duration: selected_duration,
+                        duration_unit: selected_duration_unit,
+                        symbol: Selected_Symbol,
+                        barrier: selectedBarrier,
+                    });
+
+                    if (isTrading) {
+                        websocket.send(proposalPayload);
+                    }
+                }
+            } else {
+                console.log("received message: ", receivedMessage);
+            }
+        });
+
+        websocket.addEventListener("close", (event) => {
+            console.log("websocket connection closed: ", event);
+        });
+
+        websocket.addEventListener("error", (event) => {
+            console.log("an error happened in our websocket connection", event);
+        });
+
+        let stopTradingCalled = false;
+
+        document.getElementById("tradeButton").addEventListener("click", function () {
+            isTrading = !isTrading;
+
+            if (isTrading) {
+                previousLossCount = 0;
+                currentPredictionSet = 0;
+                let selected_duration_unit;
+                let selected_duration;
+                if (stopTradingCalled) {
+                    window.tradeHistory.length = 0;
+                    stopTradingCalled = false;
+                }
+
+                const tickDuration = document.querySelector('input[name="tickDuration"]:checked').value;
+
+                if (tickDuration === "ticks") {
+                    selected_duration_unit = "t";
+                    selected_duration = parseInt(document.getElementById("ticksInput").value);
+                } else if (tickDuration === "duration") {
+                    selected_duration = parseInt(document.getElementById("durationInput").value);
+                    selected_duration_unit = document.getElementById("durationUnit").value;
+                }
+
+                const Selected_Symbol = document.getElementById("symbolInput").value;
+                let Selected_amount = getCurrencyValue("stake_input");
+
+                if (document.getElementById("stakeListCheckbox").checked) {
+                    const stakeListContainer = document.getElementById("stakeListContainer");
+                    const firstStake = parseFloat(stakeListContainer.children[0].value);
+                    Selected_amount = firstStake;
+                }
+
+                const selectedContractType = document.querySelector('input[name="contractType"]:checked').value;
+                const selectedBarrier = document.getElementById("barrier").value;
+                console.log("barrier is  " + selectedBarrier);
+
+                const proposalPayload = JSON.stringify({
+                    proposal: 1,
+                    amount: Selected_amount,
+                    basis: "stake",
+                    contract_type: selectedContractType,
+                    currency: "USD",
+                    duration: selected_duration,
+                    duration_unit: selected_duration_unit,
+                    symbol: Selected_Symbol,
+                    barrier: selectedBarrier,
+                });
+
+                if (isTrading) {
+                    websocket.send(proposalPayload);
+                }
+            }
+        });
+
+        var isStakeListSelected = false;
+
+        function toggleStrategy(strategy) {
+            var martingaleInputs = document.getElementById("martingaleInputs");
+            var stakeListInputs = document.getElementById("stakeListInputs");
+            var stakeInput = document.getElementById("stake_input");
+            var martingaleCheckbox = document.getElementById("martingaleCheckbox");
+            var stakeListCheckbox = document.getElementById("stakeListCheckbox");
+
+            if (strategy === "martingale") {
+                if (martingaleCheckbox.checked) {
+                    // Enable martingale
+                    martingaleInputs.style.display = "block";
+                    stakeInput.style.display = "block";
+                    // If stake list is also enabled, disable it (mutually exclusive)
+                    if (stakeListCheckbox.checked) {
+                        stakeListCheckbox.checked = false;
+                        stakeListInputs.style.display = "none";
+                    }
+                } else {
+                    // Disable martingale
+                    martingaleInputs.style.display = "none";
+                    // If no strategies are selected, show basic stake input
+                    if (!stakeListCheckbox.checked) {
+                        stakeInput.style.display = "block";
+                    }
+                }
+            } else if (strategy === "stakeList") {
+                if (stakeListCheckbox.checked) {
+                    // Enable stake list
+                    stakeListInputs.style.display = "block";
+                    stakeInput.style.display = "none";
+                    createStakeListInputs();
+                    isStakeListSelected = true;
+                    // If martingale is also enabled, disable it (mutually exclusive)
+                    if (martingaleCheckbox.checked) {
+                        martingaleCheckbox.checked = false;
+                        martingaleInputs.style.display = "none";
+                    }
+                } else {
+                    // Disable stake list
+                    stakeListInputs.style.display = "none";
+                    isStakeListSelected = false;
+                    // Show basic stake input if no martingale
+                    if (!martingaleCheckbox.checked) {
+                        stakeInput.style.display = "block";
+                    }
+                }
+            }
+            
+            // Update stop loss calculation
+            updateStoplossInput();
+        }
+
+        function showAdditionalInputs(strategy) {
+            var ticksInputs = document.getElementById("ticksInputs");
+            var durationInputs = document.getElementById("durationInputs");
+
+            if (strategy === "ticks") {
+                ticksInputs.style.display = "block";
+                durationInputs.style.display = "none";
+            } else if (strategy === "duration") {
+                ticksInputs.style.display = "none";
+                durationInputs.style.display = "block";
+            }
+        }
+
+        function togglePredictionList() {
+            var predictionListInputs = document.getElementById("predictionListInputs");
+            var barrierInput = document.getElementById("barrier");
+            
+            if (document.getElementById("predictionListRadio").checked) {
+                predictionListInputs.style.display = "block";
+                barrierInput.style.display = "none"; // Hide the prediction number input
+                updateCurrentPredictionDisplay();
+            } else {
+                predictionListInputs.style.display = "none";
+                barrierInput.style.display = "block"; // Show the prediction number input
+                document.getElementById('currentPredictionDisplay').style.display = 'none';
+            }
+        }
+
+        function createStakeListInputs() {
+            var stakeListContainer = document.getElementById("stakeListContainer");
+            var values = "0.35,0.43,0.85,1.74,3.55,7.3,15,31,65,130,260".split(",");
+
+            stakeListContainer.innerHTML = "";
+
+            for (var i = 0; i < values.length; i++) {
+                var input = document.createElement("input");
+                input.type = "text";
+                input.className = "stake-input";
+                input.value = values[i];
+                stakeListContainer.appendChild(input);
+            }
+        }
+
+        function addPredictionRow() {
+            const container = document.getElementById('predictionListContainer');
+            const newSet = document.createElement('div');
+            newSet.className = 'prediction-set';
+            newSet.setAttribute('data-set-number', `Set ${container.children.length + 1}`);
+            
+            newSet.innerHTML = `
+                <div class="prediction-row">
+                <select class="prediction-type custom-edgeshape" onchange="updateCurrentPredictionDisplay()">
+                    <option value="DIGITOVER">O</option>
+                    <option value="DIGITUNDER">U</option>
+                </select>
+                <input type="number" class="prediction-number custom-edgeshape" min="0" max="9" value="0" onchange="updateCurrentPredictionDisplay()">
+                <button class="add-prediction custom-edgeshape" onclick="addPredictionRow()">+</button>
+                <button class="delete-prediction custom-edgeshape" onclick="deletePredictionRow(this)">-</button>
+                </div>
+            `;
+            
+            container.appendChild(newSet);
+            updateCurrentPredictionDisplay();
+        }
+
+        function deletePredictionRow(button) {
+            const set = button.closest('.prediction-set');
+            const container = document.getElementById('predictionListContainer');
+            
+            if (container.children.length > 1) {
+                set.remove();
+                container.querySelectorAll('.prediction-set').forEach((set, index) => {
+                    set.setAttribute('data-set-number', `Set ${index + 1}`);
+                });
+                updateCurrentPredictionDisplay();
+                }
+            }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            var button = document.querySelector("#tradeButton");
+            button.addEventListener("click", function () {
+                button.classList.toggle("clicked");
+            });
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            var tradeButton = document.querySelector("#tradeButton");
+            var pauseButton = document.querySelector("#pauseButton");
+            tradeButton.innerText = "Start Trades";
+            var initialText = tradeButton.innerText;
+            var altText = "Placing Trades";
+            var stopText = "Stop Trading";
+            var isClicked = false;
+            var isButtonDisabled = false;
+
+            tradeButton.addEventListener("click", function () {
+                if (isButtonDisabled) {
+                    return;
+                }
+
+                isClicked = !isClicked;
+                tradeButton.classList.toggle("clicked");
+                tradeButton.innerText = isClicked ? altText : initialText;
+                tradeButton.style.backgroundColor = isClicked ? "#1a1a3b" : "";
+                tradeButton.style.animation = isClicked ? "pulse 1s infinite" : "";
+                pauseButton.style.display = isClicked ? "block" : "none";
+
+                if (isClicked) {
+                    isButtonDisabled = true;
+                    tradeButton.disabled = true;
+                    setTimeout(function () {
+                        isButtonDisabled = false;
+                        tradeButton.disabled = false;
+                        tradeButton.innerText = stopText;
+                    }, 2000);
+                }
+            });
+        });
+
+        document.getElementById("evenSection").addEventListener("click", function () {
+            this.style.opacity = "1";
+            document.getElementById("oddSection").style.border = "none";
+            document.getElementById("oddSection").style.opacity = "0.02";
+            document.getElementById("oddSection").style.animation = "none";
+        });
+
+        document.getElementById("oddSection").addEventListener("click", function () {
+            this.style.opacity = "1";
+            document.getElementById("evenSection").style.border = "none";
+            document.getElementById("evenSection").style.opacity = "0.02";
+            document.getElementById("evenSection").style.animation = "none";
+        });
+
+        document.getElementById("evenSection").addEventListener("click", function () {
+            document.getElementById("evenRadio").checked = true;
+            document.getElementById("oddRadio").checked = false;
+        });
+
+        document.getElementById("oddSection").addEventListener("click", function () {
+            document.getElementById("oddRadio").checked = true;
+            document.getElementById("evenRadio").checked = false;
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            var martingaleCheckbox = document.getElementById("martingaleCheckbox");
+            var stakeListCheckbox = document.getElementById("stakeListCheckbox");
+            
+            if (martingaleCheckbox) {
+                martingaleCheckbox.addEventListener("change", function () {
+                    updateStoplossInput();
+                });
+            }
+            
+            if (stakeListCheckbox) {
+                stakeListCheckbox.addEventListener("change", function () {
+                    updateStoplossInput();
+                });
+            }
+        });
+
+        // Add event listeners to the relevant inputs
+        document.getElementById("stake_input").addEventListener("input", updateStoplossInput);
+        document.getElementById("martingaleDigitInput").addEventListener("input", updateStoplossInput);
+        document.getElementById("maximum_losses").addEventListener("input", updateStoplossInput);
+        document.getElementById("stoploss_input").addEventListener("input", updateStoplossInput);
+        var stakeListContainer = document.getElementById("stakeListContainer");
+        stakeListContainer.addEventListener("input", updateStoplossInput);
+        
+        // Call createStakeListInputs to initialize the stakeListContainer
+        createStakeListInputs();
+
+        function updateStoplossInput() {
+            var stoplossInput = document.getElementById("stoploss_input");
+            var martingaleCheckbox = document.getElementById("martingaleCheckbox");
+            var stakeListCheckbox = document.getElementById("stakeListCheckbox");
+            
+            var selectedStrategy = '';
+            if (martingaleCheckbox && martingaleCheckbox.checked) {
+                selectedStrategy = 'martingale';
+            } else if (stakeListCheckbox && stakeListCheckbox.checked) {
+                selectedStrategy = 'stakeList';
+            }
+
+            if (selectedStrategy === 'martingale') {
+                var stakeInput = getCurrencyValue("stake_input");
+                var martingaleDigitInput = parseFloat(document.getElementById("martingaleDigitInput").value);
+                var maximumLosses = parseFloat(document.getElementById("maximum_losses").value);
+                if (maximumLosses == 1){
+                    var calculatedStoploss = (stakeInput * Math.pow(martingaleDigitInput, maximumLosses-1));
+                    stoplossInput.value = calculatedStoploss.toFixed(2);
+                }
+                else if(maximumLosses >= 2){
+                    var calculatedStoploss = 0;
+
+                for (let i = 1; i <= maximumLosses; i++) {
+                    calculatedStoploss += stakeInput * Math.pow(martingaleDigitInput, i - 1);
+                }
+                    stoplossInput.value = calculatedStoploss.toFixed(2);
+                }
+            } else if (selectedStrategy === 'stakeList') {
+                var maximumLosses = parseFloat(document.getElementById("maximum_losses").value);
+                var stakeListContainer = document.getElementById("stakeListContainer");
+                var stakeList = stakeListContainer.querySelectorAll('.stake-input');
+
+                if (maximumLosses >= 0 && maximumLosses < stakeList.length) {
+                    // Calculate the sum of values in the array up to the index (maximumLosses - 1)
+                    var sum = 0;
+                    for (let i = 0; i < maximumLosses - 1; i++) {
+                        sum += parseFloat(stakeList[i].value) || 0; // Use 0 if the value is not a valid number
+                    }
+
+                    // Add the sum to selectedStoploss
+                    var selectedStoploss = parseFloat(stakeList[maximumLosses - 1].value) + sum;
+
+                    stoplossInput.value = selectedStoploss;
+                } else {
+                    stoplossInput.placeholder = 'Invalid index for Stake List';
+                }
+            }
+            // Trigger the updateTradingSummary function after calculating stoploss
+            updateTradingSummary();
+        }
+
+        function updateTradingSummary() {
+            // Get values from the form
+            const symbolInput = document.getElementById('symbolInput').value;
+            const stakeInput = getCurrencyValue('stake_input');
+            const takeProfitInput = getCurrencyValue('takeprofit_input');
+            const stopLossInput = getCurrencyValue('stoploss_input');
+            const maximumLosses = document.getElementById('maximum_losses').value;
+
+            // Check the selected radio button for tick duration
+            const ticksRadio = document.getElementById('ticksRadio');
+            const durationRadio = document.getElementById('durationRadio');
+
+            let additionalInfo = '';
+
+            if (ticksRadio.checked) {
+                additionalInfo = 'ticks';
+            } else if (durationRadio.checked) {
+                additionalInfo = 'duration';
+            }
+
+            const ticksInput = document.getElementById('ticksInput').value;
+            const durationInput = document.getElementById('durationInput').value;
+            const durationUnit = document.getElementById('durationUnit').value;
+
+            // Wrap input values with <span> and assign a class
+            const summary = `You will be trading "<span class="input-value">${symbolInput}</span>" with a stake of <span class="input-value">${stakeInput}</span>, a take profit of <span class="input-value">${takeProfitInput}</span>, and a maximum drawdown of <span class="input-value">${stopLossInput}</span> which is <span class="input-value">${maximumLosses}</span> losses after <span class="input-value">${ticksInput}</span> ${additionalInfo}.`;
+
+            // Update the HTML element with the summary
+            const summaryElement = document.getElementById('tradingSummary');
+            summaryElement.innerHTML = summary;
+        }
+
+        // Attach the function to relevant events (e.g., button click)
+        document.getElementById('combinedButton').addEventListener('click', updateTradingSummary);
+
+        // Attach the function to change events on radio buttons
+        document.getElementById('ticksRadio').addEventListener('change', updateTradingSummary);
+        document.getElementById('durationRadio').addEventListener('change', updateTradingSummary);
+
+        // Attach the function to input events on relevant elements
+        const inputElements = document.querySelectorAll('#symbolInput, #stake_input, #takeprofit_input, #stoploss_input, #maximum_losses, #ticksInput, #durationInput, #durationUnit');
+        inputElements.forEach(inputElement => {
+            inputElement.addEventListener('input', updateTradingSummary);
+        });
+
+        function playSound(soundFile) {
+            const audio = new Audio('sounds/' + soundFile);
+            audio.play();
+        }
+
+        function playPositiveSound() {
+            const audio = new Audio('sounds2/positive-sound.mp3');
+            audio.play();
+        }
+
+        function playNegativeSound() {
+            const audio = new Audio('sounds2/negative-sound.mp3');
+            audio.play();
+        }
+
+        // Add function to get current prediction set values
+        function getCurrentPredictionSet() {
+            const predictionSets = document.querySelectorAll('.prediction-set');
+            if (predictionSets.length === 0) return null;
+            
+            // If we've reached the end of the list, use the last set
+            if (currentPredictionSet >= predictionSets.length) {
+                currentPredictionSet = predictionSets.length - 1;
+            }
+            
+            const currentSet = predictionSets[currentPredictionSet];
+            const type = currentSet.querySelector('.prediction-type').value;
+            const number = currentSet.querySelector('.prediction-number').value;
+            return { type, number };
+        }
+
+        // Add function to get current stake amount based on selected strategies
+        function getCurrentStakeAmount(lossCount = 0) {
+            var martingaleCheckbox = document.getElementById('martingaleCheckbox');
+            var stakeListCheckbox = document.getElementById('stakeListCheckbox');
+            var baseStake = getCurrencyValue('stake_input') || 0.35;
+            
+            // If stake list is enabled, use stake from the list
+            if (stakeListCheckbox && stakeListCheckbox.checked) {
+                var stakeListContainer = document.getElementById('stakeListContainer');
+                var stakeList = stakeListContainer.querySelectorAll('.stake-input');
+                
+                if (lossCount < stakeList.length) {
+                    return parseFloat(stakeList[lossCount].value) || baseStake;
+                } else {
+                    // If we've exceeded the stake list, use the last value
+                    return parseFloat(stakeList[stakeList.length - 1].value) || baseStake;
+                }
+            }
+            
+            // If martingale is enabled, calculate martingale stake
+            if (martingaleCheckbox && martingaleCheckbox.checked) {
+                var martingaleMultiplier = parseFloat(document.getElementById('martingaleDigitInput').value) || 2.2;
+                return baseStake * Math.pow(martingaleMultiplier, lossCount);
+            }
+            
+            // Default to base stake if no strategies are enabled
+            return baseStake;
+        }
+
+        // Modify the proposal payload creation to use prediction set values when enabled
+        function createProposalPayload(Selected_amount, selected_duration, selected_duration_unit, Selected_Symbol) {
+            let selectedContractType = document.querySelector('input[name="contractType"]:checked').value;
+            let selectedBarrier = document.getElementById('barrier').value;
+
+            // If prediction list is enabled and we have a valid prediction set
+            if (document.getElementById("predictionListRadio").checked) {
+                const prediction = getCurrentPredictionSet();
+                if (prediction) {
+                    selectedContractType = prediction.type;
+                    selectedBarrier = prediction.number;
+                }
+            }
+
+            return JSON.stringify({
+                proposal: 1,
+                amount: Selected_amount,
+                basis: 'stake',
+                contract_type: selectedContractType,
+                currency: 'USD',
+                duration: selected_duration,
+                duration_unit: selected_duration_unit,
+                symbol: Selected_Symbol,
+                barrier: selectedBarrier,
+            });
+        }
+
+        // Add function to update current prediction display
+        function updateCurrentPredictionDisplay() {
+            const display = document.getElementById('currentPredictionDisplay');
+            const typeSpan = document.getElementById('currentPredictionType');
+            const numberSpan = document.getElementById('currentPredictionNumber');
+            
+            if (document.getElementById('predictionListRadio').checked) {
+                const prediction = getCurrentPredictionSet();
+                if (prediction) {
+                    display.style.display = 'block';
+                    typeSpan.textContent = prediction.type === 'DIGITOVER' ? 'OVER' : 'UNDER';
+                    numberSpan.textContent = prediction.number;
+                } else {
+                    display.style.display = 'none';
+                }
+            } else {
+                display.style.display = 'none';
+            }
+        }
+
+        // Update the trades taken initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            const tradesTakenElement = document.getElementById('tradesTaken');
+            tradesTakenElement.textContent = 'Trades Taken: 0';
+            totalTrades = 0; // Reset the counter
+            
+            // Initialize net profit with correct color state
+            updateNetProfitColor(0);
+            
+            // Add event listeners for prediction inputs
+            const predictionListContainer = document.getElementById('predictionListContainer');
+            if (predictionListContainer) {
+                predictionListContainer.addEventListener('change', function(e) {
+                    if (e.target.classList.contains('prediction-type') || e.target.classList.contains('prediction-number')) {
+                        updateCurrentPredictionDisplay();
+                    }
+                });
+            }
+
+            // Initialize trade cards system
+            initTradeCards();
+        });
+
+        // Professional net profit color system - value-based only
+        function updateNetProfitColor(value) {
+            const netProfitElement = document.getElementById('netProfit');
+            
+            // Remove all existing classes
+            netProfitElement.classList.remove('profit', 'loss', 'neutral', 'animating', 'counting');
+            
+            // Apply color based on value only
+            if (value > 0) {
+                netProfitElement.classList.add('profit');
+            } else if (value < 0) {
+                netProfitElement.classList.add('loss');
+            } else {
+                netProfitElement.classList.add('neutral');
+            }
+        }
+
+        // Professional Net Profit Animation - Streamlined
+        function animateNetProfitWin() {
+            const netProfitElement = document.getElementById('netProfit');
+            const netProfitPopup = document.getElementById('netProfitPopup');
+            
+            if (!netProfitElement) return;
+            
+            // Get the most recent trade from tradeHistory array
+            const mostRecentTrade = window.tradeHistory && window.tradeHistory.length > 0 ? window.tradeHistory[0] : null;
+            const profitAmount = mostRecentTrade ? parseFloat(mostRecentTrade.profit) || 0 : 0;
+            
+            // Show popup with correct profit amount (respecting the sign from API)
+            if (netProfitPopup) {
+                const displayAmount = Math.abs(profitAmount);
+                const sign = profitAmount >= 0 ? '+' : '-';
+                netProfitPopup.textContent = `${sign}$${displayAmount.toFixed(2)}`;
+            netProfitPopup.classList.add('show');
+            }
+            
+            // Professional tallying animation
+            animateProfessionalTallying(0, 0, netProfitElement);
+            
+            // Hide popup after animation
+            setTimeout(() => {
+                if (netProfitPopup) {
+                    netProfitPopup.classList.remove('show');
+                }
+            }, 2000);
+        }
+
+        // Professional Net Profit Loss Animation - Streamlined  
+        function animateNetProfitLoss() {
+            const netProfitElement = document.getElementById('netProfit');
+            const netProfitPopup = document.getElementById('netProfitPopup');
+            
+            if (!netProfitElement) return;
+            
+            // Get the most recent trade from tradeHistory array
+            const mostRecentTrade = window.tradeHistory && window.tradeHistory.length > 0 ? window.tradeHistory[0] : null;
+            const profitAmount = mostRecentTrade ? parseFloat(mostRecentTrade.profit) || 0 : 0;
+            
+            // Show popup with correct loss amount (respecting the sign from API)
+            if (netProfitPopup) {
+                const displayAmount = Math.abs(profitAmount);
+                const sign = profitAmount >= 0 ? '+' : '-';
+                netProfitPopup.textContent = `${sign}$${displayAmount.toFixed(2)}`;
+            netProfitPopup.classList.add('show', 'loss');
+            }
+            
+            // Professional tallying animation
+            animateProfessionalTallying(0, 0, netProfitElement);
+            
+            // Hide popup after animation
+            setTimeout(() => {
+                if (netProfitPopup) {
+                    netProfitPopup.classList.remove('show', 'loss');
+                }
+            }, 2000);
+        }
+
+        // Professional tallying animation - streamlined and clean
+        function animateProfessionalTallying(startValue, endValue, element) {
+            element.classList.add('counting');
+            
+            setTimeout(() => {
+                element.classList.remove('counting');
+                element.classList.add('animating');
+                
+                setTimeout(() => {
+                    element.classList.remove('animating');
+                }, 1200);
+            }, 800);
+        }
+
+        // Enhanced Profit Animation with Popup Integration - Fixed
+        function showProfitAnimation(profitAmount) {
+            const container = document.getElementById('profitPopup');
+            const amountElement = document.getElementById('profitPopupContent');
+            
+            // Check if elements exist
+            if (!container || !amountElement) {
+                console.warn('Profit animation elements not found');
+                return;
+            }
+            
+            // Correctly handle profit amount respecting API sign
+            const amount = parseFloat(profitAmount) || 0;
+            const displayAmount = Math.abs(amount);
+            const sign = amount >= 0 ? '+' : '-';
+            amountElement.textContent = `${sign}$${displayAmount.toFixed(2)}`;
+            
+            // Show the animation
+            container.style.display = 'block';
+            
+            // Hide the animation after 1.5 seconds
+            setTimeout(() => {
+                container.style.display = 'none';
+            }, 1500);
+        }
+
+        // Dollar sign formatting for currency inputs
+        function formatCurrencyInput(inputId) {
+            const input = document.getElementById(inputId);
+            
+            input.addEventListener('input', function(e) {
+                let value = e.target.value;
+                
+                // Remove all non-numeric characters except decimal point
+                value = value.replace(/[^0-9.]/g, '');
+                
+                // Prevent multiple decimal points
+                const parts = value.split('.');
+                if (parts.length > 2) {
+                    value = parts[0] + '.' + parts.slice(1).join('');
+                }
+                
+                // Add dollar sign prefix if value exists
+                if (value && value !== '') {
+                    e.target.value = '$ ' + value;
+                } else {
+                    e.target.value = '';
+                }
+            });
+            
+            input.addEventListener('focus', function(e) {
+                // If input is empty, add dollar sign when focused
+                if (e.target.value === '') {
+                    e.target.value = '$ ';
+                }
+                // Position cursor after the dollar sign
+                setTimeout(() => {
+                    e.target.setSelectionRange(2, 2);
+                }, 0);
+            });
+            
+            input.addEventListener('blur', function(e) {
+                // Remove dollar sign if only "$ " remains
+                if (e.target.value === '$ ') {
+                    e.target.value = '';
+                }
+            });
+        }
+
+        // Function to get numeric value from currency input
+        function getCurrencyValue(inputId) {
+            const input = document.getElementById(inputId);
+            const value = input.value.replace(/[^0-9.]/g, '');
+            return parseFloat(value) || 0;
+        }
+
+        // Initialize currency formatting for all relevant inputs
+        document.addEventListener('DOMContentLoaded', function() {
+            formatCurrencyInput('stake_input');
+            formatCurrencyInput('takeprofit_input');
+            formatCurrencyInput('stoploss_input');
+        });
+
+        // Universal Popup Helper Functions
+        function ensureUniversalPopup() {
+            if (!window.universalPopup) {
+                window.universalPopup = new UniversalTakeProfitPopup();
+                window.universalPopup.init();
+            }
+            return window.universalPopup;
+        }
+
+        function testUniversalPopup() {
+            const popup = ensureUniversalPopup();
+            popup.testPopup();
+        }
+
+        // Initialize Universal Popup on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof UniversalTakeProfitPopup !== 'undefined') {
+                window.universalPopup = new UniversalTakeProfitPopup();
+                window.universalPopup.init();
+            }
+        });
+
+    </script>
+</body>
+</html>
